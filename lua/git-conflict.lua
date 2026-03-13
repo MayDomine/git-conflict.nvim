@@ -505,6 +505,10 @@ local function set_commands()
   command('GitConflictChooseBoth', '<Plug>(git-conflict-both)', { nargs = 0 })
   command('GitConflictChooseBase', '<Plug>(git-conflict-base)', { nargs = 0 })
   command('GitConflictChooseNone', '<Plug>(git-conflict-none)', { nargs = 0 })
+  command('GitConflictChooseAllOurs', '<Plug>(git-conflict-all-ours)', { nargs = 0 })
+  command('GitConflictChooseAllTheirs', '<Plug>(git-conflict-all-theirs)', { nargs = 0 })
+  command('GitConflictChooseAllBoth', '<Plug>(git-conflict-all-both)', { nargs = 0 })
+  command('GitConflictChooseAllNone', '<Plug>(git-conflict-all-none)', { nargs = 0 })
   command('GitConflictNextConflict', '<Plug>(git-conflict-next-conflict)', { nargs = 0 })
   command('GitConflictPrevConflict', '<Plug>(git-conflict-prev-conflict)', { nargs = 0 })
 end
@@ -521,6 +525,10 @@ local function set_plug_mappings()
   map({ 'n', 'v' }, '<Plug>(git-conflict-base)', function() M.choose('base') end, opts('Choose Base'))
   map({ 'n', 'v' }, '<Plug>(git-conflict-none)', function() M.choose('none') end, opts('Choose None'))
   map({ 'n', 'v' }, '<Plug>(git-conflict-theirs)', function() M.choose('theirs') end, opts('Choose Theirs'))
+  map('n', '<Plug>(git-conflict-all-ours)', function() M.choose_all('ours') end, opts('Choose All Ours'))
+  map('n', '<Plug>(git-conflict-all-theirs)', function() M.choose_all('theirs') end, opts('Choose All Theirs'))
+  map('n', '<Plug>(git-conflict-all-both)', function() M.choose_all('both') end, opts('Choose All Both'))
+  map('n', '<Plug>(git-conflict-all-none)', function() M.choose_all('none') end, opts('Choose All None'))
   map(
     'n',
     '<Plug>(git-conflict-next-conflict)',
@@ -826,6 +834,45 @@ function M.choose(side)
   api.nvim_buf_del_extmark(0, NAMESPACE, position.marks.current.label)
   if position.marks.ancestor.label then
     api.nvim_buf_del_extmark(0, NAMESPACE, position.marks.ancestor.label)
+  end
+  parse_buffer(bufnr)
+end
+
+---Select the changes to keep for ALL conflicts in the buffer
+---@param side ConflictSide
+function M.choose_all(side)
+  local bufnr = api.nvim_get_current_buf()
+  local match = visited_buffers[bufnr]
+  if not match or not match.positions or #match.positions == 0 then return end
+
+  for i = #match.positions, 1, -1 do
+    local position = match.positions[i]
+
+    local lines = {}
+    if vim.tbl_contains({ SIDES.OURS, SIDES.THEIRS, SIDES.BASE }, side) then
+      local data = position[name_map[side]]
+      lines = utils.get_buf_lines(data.content_start, data.content_end + 1)
+    elseif side == SIDES.BOTH then
+      local first =
+          utils.get_buf_lines(position.current.content_start, position.current.content_end + 1)
+      local second =
+          utils.get_buf_lines(position.incoming.content_start, position.incoming.content_end + 1)
+      lines = vim.list_extend(first, second)
+    elseif side == SIDES.NONE then
+      lines = {}
+    else
+      return
+    end
+
+    local pos_start = position.current.range_start < 0 and 0 or position.current.range_start
+    local pos_end = position.incoming.range_end + 1
+
+    api.nvim_buf_set_lines(0, pos_start, pos_end, false, lines)
+    api.nvim_buf_del_extmark(0, NAMESPACE, position.marks.incoming.label)
+    api.nvim_buf_del_extmark(0, NAMESPACE, position.marks.current.label)
+    if position.marks.ancestor.label then
+      api.nvim_buf_del_extmark(0, NAMESPACE, position.marks.ancestor.label)
+    end
   end
   parse_buffer(bufnr)
 end

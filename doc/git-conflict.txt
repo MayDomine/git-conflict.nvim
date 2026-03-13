@@ -75,6 +75,10 @@ COMMANDS                             *git-conflict-git-conflict.nvim-commands*
 - `GitConflictChooseTheirs` — Select the incoming changes.
 - `GitConflictChooseBoth` — Select both changes.
 - `GitConflictChooseNone` — Select none of the changes.
+- `GitConflictChooseAllOurs` — Select the current changes for all conflicts.
+- `GitConflictChooseAllTheirs` — Select the incoming changes for all conflicts.
+- `GitConflictChooseAllBoth` — Select both changes for all conflicts.
+- `GitConflictChooseAllNone` — Select none of the changes for all conflicts.
 - `GitConflictNextConflict` — Move to the next conflict.
 - `GitConflictPrevConflict` — Move to the previous conflict.
 - `GitConflictListQf` — Get all conflict to quickfix
@@ -152,6 +156,10 @@ example manual mappings ~
     vim.keymap.set('n', 'ct', '<Plug>(git-conflict-theirs)')
     vim.keymap.set('n', 'cb', '<Plug>(git-conflict-both)')
     vim.keymap.set('n', 'c0', '<Plug>(git-conflict-none)')
+    vim.keymap.set('n', 'cO', '<Plug>(git-conflict-all-ours)')
+    vim.keymap.set('n', 'cT', '<Plug>(git-conflict-all-theirs)')
+    vim.keymap.set('n', 'cB', '<Plug>(git-conflict-all-both)')
+    vim.keymap.set('n', 'cN', '<Plug>(git-conflict-all-none)')
     vim.keymap.set('n', '[x', '<Plug>(git-conflict-prev-conflict)')
     vim.keymap.set('n', ']x', '<Plug>(git-conflict-next-conflict)')
 <
